@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trợ lý Hỗ trợ Cai nghiện Nicotine | Y học Dự phòng</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Arial', 'Helvetica', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            900: '#0a192f',
+                            800: '#102a43',
+                            700: '#1e3a5f',
+                            600: '#243b53',
+                        },
+                        brand: {
+                            blue: '#0284c7',
+                            light: '#e0f2fe',
+                            sky: '#38bdf8',
+                            coral: '#ea580c',
+                            coralHover: '#c2410c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Hiệu ứng vòng tròn hít thở 4-7-8 mượt mà */
+        @keyframes breatheIn {
+            from { transform: scale(1); }
+            to { transform: scale(1.45); }
+        }
+        @keyframes breatheOut {
+            from { transform: scale(1.45); }
+            to { transform: scale(1); }
+        }
+        .circle-inhale {
+            animation: breatheIn 4s ease-in-out forwards;
+        }
+        .circle-hold {
+            transform: scale(1.45);
+            transition: transform 0.2s linear;
+        }
+        .circle-exhale {
+            animation: breatheOut 8s ease-in-out forwards;
+        }
+        .circle-idle {
+            transform: scale(1);
+            transition: transform 0.6s ease;
+        }
+
+        /* Hiệu ứng chuyển tab */
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tùy chỉnh thanh cuộn cho khung chat */
+        .chat-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- Header học thuật -->
+    <header class="bg-navy-800 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3 sm:py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-brand-blue flex items-center justify-center shrink-0 shadow-inner">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">TRỢ LÝ HỖ TRỢ CAI NGHIỆN NICOTINE</h1>
+                    <p class="text-xs text-sky-200">Prototype Minh họa | Y học Dự phòng – Dịch tễ học BKLN</p>
+                </div>
+            </div>
+
+            <!-- Thanh điều hướng 4 Tab -->
+            <nav class="flex flex-wrap gap-1.5 sm:gap-2" aria-label="Điều hướng chính">
+                <button onclick="switchTab('screening')" id="nav-screening" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-brand-blue text-white shadow-sm">
+                    1. Sàng lọc (Cấp II)
+                </button>
+                <button onclick="switchTab('sos')" id="nav-sos" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-navy-700 text-sky-100 hover:bg-navy-600">
+                    2. SOS Cắt cơn (Cấp III)
+                </button>
+                <button onclick="switchTab('journal')" id="nav-journal" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-navy-700 text-sky-100 hover:bg-navy-600">
+                    3. Nhật ký &amp; Trượt ngã
+                </button>
+                <button onclick="switchTab('support')" id="nav-support" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-navy-700 text-sky-100 hover:bg-navy-600">
+                    4. Kết nối Y tế
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- TAB 1: SÀNG LỌC (CẤP II - ICD-11 6C4A.2) -->
+        <section id="tab-screening" class="tab-panel active">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-navy-800 to-sky-700 px-6 py-5 text-white">
+                    <span class="inline-block px-2.5 py-1 rounded-full bg-white/20 text-xs font-bold tracking-wide mb-2">DỰ PHÒNG CẤP II • MÃ ICD-11: 6C4A.2</span>
+                    <h2 class="text-xl sm:text-2xl font-bold">Sàng lọc nhanh &amp; Phân tầng mức độ sử dụng Nicotine</h2>
+                    <p class="text-sm text-sky-100 mt-1">Đánh giá dựa trên tiêu chuẩn lâm sàng cốt lõi của WHO (2024) để định hướng cấp độ can thiệp phù hợp.</p>
+                </div>
+
+                <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Cột câu hỏi -->
+                    <form id="screening-form" class="lg:col-span-7 space-y-5" onsubmit="evaluateScreening(event)">
+                        <!-- Câu 1 -->
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <p class="font-bold text-navy-800 text-sm sm:text-base mb-3">1. Tình trạng sử dụng nicotine (thuốc lá điếu, TLĐT, túi ngậm...) hiện tại của bạn?</p>
+                            <div class="space-y-2 text-sm">
+                                <label class="flex items-start gap-2.5 cursor-pointer p-2 rounded-lg hover:bg-sky-50 transition">
+                                    <input type="radio" name="q1" value="never" class="mt-1 accent-brand-blue" required>
+                                    <span>Chưa từng sử dụng sản phẩm chứa nicotine.</span>
+                                </label>
+                                <label class="flex items-start gap-2.5 cursor-pointer p-2 rounded-lg hover:bg-sky-50 transition">
+                                    <input type="radio" name="q1" value="trial" class="mt-1 accent-brand-blue">
+                                    <span>Đã dùng thử hoặc sử dụng ngắt quãng (vài lần/tháng, khi tụ tập).</span>
+                                </label>
+                                <label class="flex items-start gap-2.5 cursor-pointer p-2 rounded-lg hover:bg-sky-50 transition">
+                                    <input type="radio" name="q1" value="regular" class="mt-1 accent-brand-blue">
+                                    <span>Sử dụng lặp lại / thường xuyên (hằng ngày hoặc gần như hằng ngày).</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Câu 2 -->
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <p class="font-bold text-navy-800 text-sm sm:text-base mb-3">2. Bạn có cảm thấy thôi thúc mạnh hoặc khó kiểm soát tần suất/lượng sử dụng không?</p>
+                            <div class="flex flex-wrap gap-3 text-sm">
+                                <label class="flex items-center gap-2 cursor-pointer px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-sky-50">
+                                    <input type="radio" name="q2" value="1" class="accent-brand-blue" required> Có
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-sky-50">
+                                    <input type="radio" name="q2" value="0" class="accent-brand-blue"> Không
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Câu 3 -->
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <p class="font-bold text-navy-800 text-sm sm:text-base mb-3">3. Khi ngừng hoặc giảm liều, bạn có xuất hiện triệu chứng cai (cáu gắt, bứt rứt, khó tập trung, thèm dữ dội)?</p>
+                            <div class="flex flex-wrap gap-3 text-sm">
+                                <label class="flex items-center gap-2 cursor-pointer px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-sky-50">
+                                    <input type="radio" name="q3" value="1" class="accent-brand-blue" required> Có
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-sky-50">
+                                    <input type="radio" name="q3" value="0" class="accent-brand-blue"> Không
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Câu 4 -->
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <p class="font-bold text-navy-800 text-sm sm:text-base mb-3">4. Bạn có tiếp tục sử dụng dù đã nhận thấy hậu quả bất lợi (sức khỏe, tài chính, học tập/công việc)?</p>
+                            <div class="flex flex-wrap gap-3 text-sm">
+                                <label class="flex items-center gap-2 cursor-pointer px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-sky-50">
+                                    <input type="radio" name="q4" value="1" class="accent-brand-blue" required> Có
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-sky-50">
+                                    <input type="radio" name="q4" value="0" class="accent-brand-blue"> Không
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Câu 5 -->
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <p class="font-bold text-navy-800 text-sm sm:text-base mb-3">5. Các biểu hiện trên (nếu có) đã kéo dài bao lâu?</p>
+                            <div class="space-y-2 text-sm">
+                                <label class="flex items-center gap-2.5 cursor-pointer p-2 rounded-lg hover:bg-sky-50">
+                                    <input type="radio" name="q5" value="none" class="accent-brand-blue" required> Không có biểu hiện / Mới vài tuần
+                                </label>
+                                <label class="flex items-center gap-2.5 cursor-pointer p-2 rounded-lg hover:bg-sky-50">
+                                    <input type="radio" name="q5" value="3m" class="accent-brand-blue"> ≥ 3 tháng (sử dụng liên tục hằng ngày/gần như hằng ngày)
+                                </label>
+                                <label class="flex items-center gap-2.5 cursor-pointer p-2 rounded-lg hover:bg-sky-50">
+                                    <input type="radio" name="q5" value="12m" class="accent-brand-blue"> ≥ 12 tháng
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-3 pt-1">
+                            <button type="submit" class="px-6 py-3 rounded-xl bg-brand-blue hover:bg-sky-700 text-white font-bold shadow-sm transition active:scale-[0.99]">
+                                Đánh giá &amp; Phân tầng
+                            </button>
+                            <button type="button" onclick="resetScreening()" class="px-5 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold transition">
+                                Làm lại
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Cột kết quả -->
+                    <div class="lg:col-span-5">
+                        <div id="screening-result" class="h-full rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 flex flex-col justify-center items-center text-center">
+                            <div class="w-16 h-16 rounded-full bg-sky-100 text-brand-blue flex items-center justify-center mb-4">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                                </svg>
+                            </div>
+                            <h3 class="font-bold text-navy-800 text-lg">Kết quả phân tầng sẽ hiển thị tại đây</h3>
+                            <p class="text-sm text-slate-500 mt-2">Chọn đáp án cho 5 câu hỏi bên trái rồi nhấn <strong>"Đánh giá &amp; Phân tầng"</strong> để xem hướng dự phòng phù hợp.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: SOS CẮT CƠN THÈM (CẤP III) -->
+        <section id="tab-sos" class="tab-panel">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-navy-800 to-sky-700 px-6 py-5 text-white">
+                    <span class="inline-block px-2.5 py-1 rounded-full bg-white/20 text-xs font-bold tracking-wide mb-2">DỰ PHÒNG CẤP III • QUẢN LÝ KÍCH HOẠT</span>
+                    <h2 class="text-xl sm:text-2xl font-bold">SOS Cắt cơn thèm Nicotine trong 3 phút</h2>
+                    <p class="text-sm text-sky-100 mt-1">Cơn thèm nicotine cấp tính thường đạt đỉnh và giảm dần sau 3–5 phút. Hãy vượt qua bằng hít thở 4-7-8 và quy tắc 4D.</p>
+                </div>
+
+                <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <!-- Cột Nút SOS & Đồng hồ thở -->
+                    <div class="lg:col-span-6 flex flex-col items-center justify-center p-6 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center mb-6">
+                            <!-- Vòng tròn hiệu ứng thở -->
+                            <div id="breath-circle" class="circle-idle absolute w-36 h-36 sm:w-40 sm:h-40 rounded-full bg-sky-200/80 border-4 border-brand-blue flex items-center justify-center shadow-inner">
+                            </div>
+                            <div class="relative z-10 text-center">
+                                <div id="sos-timer" class="text-4xl font-bold text-navy-900 tabular-nums">03:00</div>
+                                <div id="breath-phase" class="text-sm font-bold text-brand-blue mt-1 uppercase tracking-wide">Sẵn sàng</div>
+                            </div>
+                        </div>
+
+                        <button id="sos-btn" onclick="toggleSOS()" class="w-full max-w-xs py-4 px-6 rounded-2xl bg-brand-coral hover:bg-brand-coralHover text-white font-bold text-lg shadow-lg transition transform active:scale-95">
+                            TÔI ĐANG THÈM THUỐC
+                        </button>
+                        <button id="sos-reset-btn" onclick="resetSOS()" class="mt-3 text-sm text-slate-500 hover:text-navy-800 underline hidden">
+                            Đặt lại đồng hồ 03:00
+                        </button>
+                        <p class="text-xs text-slate-500 mt-3 text-center">Chu kỳ thở <strong>4-7-8</strong>: Hít vào 4 giây → Giữ hơi 7 giây → Thở ra chậm 8 giây.</p>
+                    </div>
+
+                    <!-- Cột Checklist 4D -->
+                    <div class="lg:col-span-6 space-y-4">
+                        <h3 class="text-lg font-bold text-navy-800">Checklist Mẹo 4D vượt cơn thèm</h3>
+                        <p class="text-sm text-slate-600">Đánh dấu từng bước khi bạn hoàn thành trong lúc chờ cơn thèm hạ nhiệt:</p>
+
+                        <div class="space-y-3">
+                            <label class="flex items-start gap-3 p-4 rounded-xl border border-slate-200 bg-sky-50/50 hover:bg-sky-50 cursor-pointer transition">
+                                <input type="checkbox" class="mt-1 w-5 h-5 accent-brand-blue rounded">
+                                <div>
+                                    <div class="font-bold text-navy-800">1. Delay — Trì hoãn</div>
+                                    <p class="text-sm text-slate-600">Tự nhủ sẽ đợi thêm 5–10 phút nữa. Đừng phản ứng ngay lập tức với cơn thèm.</p>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-3 p-4 rounded-xl border border-slate-200 bg-sky-50/50 hover:bg-sky-50 cursor-pointer transition">
+                                <input type="checkbox" class="mt-1 w-5 h-5 accent-brand-blue rounded">
+                                <div>
+                                    <div class="font-bold text-navy-800">2. Deep breathe — Hít thở sâu</div>
+                                    <p class="text-sm text-slate-600">Hít sâu chậm theo vòng tròn 4-7-8 bên cạnh để làm dịu hệ thần kinh giao cảm.</p>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-3 p-4 rounded-xl border border-slate-200 bg-sky-50/50 hover:bg-sky-50 cursor-pointer transition">
+                                <input type="checkbox" class="mt-1 w-5 h-5 accent-brand-blue rounded">
+                                <div>
+                                    <div class="font-bold text-navy-800">3. Drink water — Uống nước</div>
+                                    <p class="text-sm text-slate-600">Uống từng ngụm nước mát chậm rãi để giữ miệng và tay bận rộn, giảm cảm giác khô/thèm.</p>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-3 p-4 rounded-xl border border-slate-200 bg-sky-50/50 hover:bg-sky-50 cursor-pointer transition">
+                                <input type="checkbox" class="mt-1 w-5 h-5 accent-brand-blue rounded">
+                                <div>
+                                    <div class="font-bold text-navy-800">4. Do something else — Đánh lạc hướng</div>
+                                    <p class="text-sm text-slate-600">Đứng dậy đi bộ ngắn, nhai kẹo không đường, hoặc nhắn tin cho người thân/bạn đồng hành.</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: NHẬT KÝ & XỬ TRÍ TRƯỢT NGÃ -->
+        <section id="tab-journal" class="tab-panel">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-navy-800 to-sky-700 px-6 py-5 text-white">
+                    <span class="inline-block px-2.5 py-1 rounded-full bg-white/20 text-xs font-bold tracking-wide mb-2">DỰ PHÒNG CẤP III • THEO DÕI SAU CAI</span>
+                    <h2 class="text-xl sm:text-2xl font-bold">Nhật ký cai thuốc &amp; Xử trí tình huống Trượt ngã (Lapse)</h2>
+                    <p class="text-sm text-sky-100 mt-1">Theo dõi tiến trình và phân biệt rõ <strong>Trượt ngã (Lapse)</strong> ≠ <strong>Tái nghiện (Relapse)</strong>.</p>
+                </div>
+
+                <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Cột nhập liệu -->
+                    <div class="lg:col-span-6 space-y-5">
+                        <div>
+                            <label for="days-free" class="block text-sm font-bold text-navy-800 mb-2">Số ngày bạn đã ngừng sử dụng nicotine:</label>
+                            <div class="flex items-center gap-3">
+                                <input type="number" id="days-free" min="0" value="14" class="w-28 px-4 py-2.5 rounded-xl border border-slate-300 text-lg font-bold text-navy-800 focus:outline-none focus:ring-2 focus:ring-brand-blue">
+                                <span class="text-sm text-slate-600">ngày không sử dụng</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <p class="text-sm font-bold text-navy-800 mb-2">Bối cảnh kích hoạt (Trigger) gặp phải hôm nay:</p>
+                            <div class="flex flex-wrap gap-2" id="trigger-group">
+                                <button type="button" onclick="selectTrigger(this)" class="trigger-btn px-3 py-1.5 rounded-full text-xs sm:text-sm border border-slate-300 bg-slate-50 text-slate-700 hover:bg-sky-50 transition">Căng thẳng / Stress</button>
+                                <button type="button" onclick="selectTrigger(this)" class="trigger-btn px-3 py-1.5 rounded-full text-xs sm:text-sm border border-slate-300 bg-slate-50 text-slate-700 hover:bg-sky-50 transition">Gặp bạn cũ</button>
+                                <button type="button" onclick="selectTrigger(this)" class="trigger-btn px-3 py-1.5 rounded-full text-xs sm:text-sm border border-slate-300 bg-slate-50 text-slate-700 hover:bg-sky-50 transition">Uống cà phê</button>
+                                <button type="button" onclick="selectTrigger(this)" class="trigger-btn px-3 py-1.5 rounded-full text-xs sm:text-sm border border-slate-300 bg-slate-50 text-slate-700 hover:bg-sky-50 transition">Sau bữa ăn</button>
+                                <button type="button" onclick="selectTrigger(this)" class="trigger-btn px-3 py-1.5 rounded-full text-xs sm:text-sm border border-slate-300 bg-slate-50 text-slate-700 hover:bg-sky-50 transition">Tiệc tùng / Rượu bia</button>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 flex flex-col sm:flex-row gap-3">
+                            <button type="button" onclick="handleJournal('success')" class="flex-1 py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm transition">
+                                Hôm nay tôi vẫn giữ vững
+                            </button>
+                            <button type="button" onclick="handleJournal('lapse')" class="flex-1 py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold shadow-sm transition">
+                                Tôi lỡ hút lại 1 lần (Lapse)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Cột phản hồi -->
+                    <div class="lg:col-span-6">
+                        <div id="journal-feedback" class="h-full rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 flex flex-col justify-center">
+                            <h3 class="font-bold text-navy-800 text-lg mb-2">Ghi nhận hành trình của bạn</h3>
+                            <p class="text-sm text-slate-600">Hãy chọn bối cảnh kích hoạt (nếu có) và nhấn một trong hai nút trạng thái bên trái để nhận phản hồi hỗ trợ không phán xét và kế hoạch điều chỉnh kịp thời.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: KẾT NỐI Y TẾ & HỖ TRỢ -->
+        <section id="tab-support" class="tab-panel">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-navy-800 to-sky-700 px-6 py-5 text-white">
+                    <span class="inline-block px-2.5 py-1 rounded-full bg-white/20 text-xs font-bold tracking-wide mb-2">MẠNG LƯỚI HỖ TRỢ &amp; AN TOÀN Y KHOA</span>
+                    <h2 class="text-xl sm:text-2xl font-bold">Kết nối Y tế &amp; Tổng đài Tư vấn miễn phí</h2>
+                    <p class="text-sm text-sky-100 mt-1">Kết hợp hỗ trợ hành vi với tư vấn chuyên môn và điều trị dược lý đúng chỉ định (WHO, 2024).</p>
+                </div>
+
+                <div class="p-6 space-y-6">
+                    <!-- Tổng đài -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-5 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-between gap-4">
+                            <div>
+                                <div class="text-xs font-bold text-brand-blue uppercase tracking-wider">Tổng đài tư vấn miễn phí</div>
+                                <div class="text-3xl font-bold text-navy-900 mt-1">1800-6606</div>
+                                <p class="text-xs text-slate-600 mt-1">Hỗ trợ tư vấn cai nghiện thuốc lá chuyên sâu.</p>
+                            </div>
+                            <a href="tel:18006606" class="px-4 py-2.5 rounded-xl bg-brand-blue hover:bg-sky-700 text-white text-sm font-bold shrink-0">
+                                Gọi ngay
+                            </a>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-between gap-4">
+                            <div>
+                                <div class="text-xs font-bold text-brand-blue uppercase tracking-wider">Tổng đài tư vấn miễn phí</div>
+                                <div class="text-3xl font-bold text-navy-900 mt-1">1800-1214</div>
+                                <p class="text-xs text-slate-600 mt-1">Đường dây nóng hỗ trợ tư vấn cai thuốc lá.</p>
+                            </div>
+                            <a href="tel:18001214" class="px-4 py-2.5 rounded-xl bg-brand-blue hover:bg-sky-700 text-white text-sm font-bold shrink-0">
+                                Gọi ngay
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Cảnh báo an toàn y khoa -->
+                    <div class="p-5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 flex items-start gap-3">
+                        <svg class="w-6 h-6 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+                        </svg>
+                        <div class="text-sm leading-relaxed">
+                            <strong class="block text-base mb-1">Lưu ý An toàn Y khoa (Disclaimer):</strong>
+                            Công cụ số / trợ lý AI này <strong>chỉ hỗ trợ thay đổi hành vi và giáo dục sức khỏe</strong>, hoàn toàn <strong>không thay thế</strong> chẩn đoán lâm sàng hay chỉ định kê đơn thuốc điều trị lệ thuộc nicotine (như liệu pháp thay thế nicotine <strong>NRT</strong>, <strong>Varenicline</strong>, <strong>Bupropion</strong> hoặc <strong>Cytisine</strong>) của bác sĩ. Vui lòng trao đổi trực tiếp với nhân viên y tế để được đánh giá và điều trị an toàn.
+                        </div>
+                    </div>
+
+                    <!-- Khuyến cáo học thuật -->
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-700">
+                        <h3 class="font-bold text-navy-800 mb-2">Phạm vi áp dụng theo bằng chứng WHO (2024):</h3>
+                        <ul class="list-disc pl-5 space-y-1">
+                            <li>Phối hợp <strong>hỗ trợ hành vi + điều trị dược lý</strong> giúp tối ưu tỷ lệ cai thuốc lá thành công ở người trưởng thành.</li>
+                            <li>Khuyến cáo dược lý của WHO 2024 tập trung vào cai thuốc lá điếu ở người trưởng thành; không mặc nhiên ngoại suy toàn bộ cho mọi sản phẩm thuốc lá điện tử.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Chân trang nguồn tham khảo chuẩn -->
+    <footer class="bg-navy-900 text-sky-100 py-4 px-4 text-center text-xs mt-auto border-t border-navy-700">
+        <div class="max-w-6xl mx-auto space-y-1">
+            <p class="font-semibold text-white">Nguồn học thuật chính:</p>
+            <p>World Health Organization (2024). <em>Clinical Treatment Guideline for Tobacco Cessation in Adults</em> &amp; <em>ICD-11 Clinical Descriptions and Diagnostic Requirements (6C4A.2 – Nicotine dependence)</em>.</p>
+        </div>
+    </footer>
+
+    <!-- KHUNG CHAT NỔI "TRỢ LÝ AI" -->
+    <div class="fixed bottom-4 right-4 z-40">
+        <!-- Nút mở chat -->
+        <button id="chat-toggle-btn" onclick="toggleChat()" class="flex items-center gap-2 px-4 py-3 rounded-full bg-navy-800 hover:bg-navy-700 text-white font-bold shadow-xl border-2 border-brand-sky transition">
+            <svg class="w-5 h-5 text-brand-sky" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"/>
+            </svg>
+            <span class="text-sm">Trợ lý AI</span>
+        </button>
+
+        <!-- Cửa sổ chat -->
+        <div id="chat-window" class="hidden absolute bottom-16 right-0 w-[calc(100vw-2rem)] sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[70vh]">
+            <div class="bg-navy-800 text-white px-4 py-3 flex items-center justify-between">
+                <div>
+                    <div class="font-bold text-sm">Trợ lý AI Cai nghiện (Demo)</div>
+                    <div class="text-[11px] text-sky-200">Hỗ trợ hành vi tức thì • Không thay thế bác sĩ</div>
+                </div>
+                <button onclick="toggleChat()" class="text-sky-200 hover:text-white text-lg leading-none px-1">&times;</button>
+            </div>
+
+            <!-- Danh sách tin nhắn -->
+            <div id="chat-messages" class="chat-scroll flex-1 p-4 space-y-3 overflow-y-auto bg-slate-50 text-sm">
+                <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-3 text-slate-700 shadow-sm">
+                    Chào bạn! Mình là <strong>Trợ lý AI</strong> hỗ trợ cai nghiện nicotine. Bạn có thể bấm nhanh tình huống mẫu bên dưới hoặc gõ câu hỏi để demo nhé!
+                </div>
+            </div>
+
+            <!-- Gợi ý câu hỏi nhanh -->
+            <div class="px-3 py-2 bg-white border-t border-slate-100 flex flex-wrap gap-1.5">
+                <button onclick="sendQuickPrompt('Gặp bạn cũ rủ hút lại thì sao?')" class="text-[11px] px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-brand-blue border border-sky-200 font-semibold transition">
+                    Gặp bạn cũ rủ hút lại?
+                </button>
+                <button onclick="sendQuickPrompt('Đang lên cơn thèm gấp phải làm gì?')" class="text-[11px] px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-brand-blue border border-sky-200 font-semibold transition">
+                    Cơn thèm gấp?
+                </button>
+                <button onclick="sendQuickPrompt('Có nên tự mua NRT/thuốc không?')" class="text-[11px] px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-brand-blue border border-sky-200 font-semibold transition">
+                    Dùng thuốc NRT?
+                </button>
+            </div>
+
+            <!-- Ô nhập tin nhắn -->
+            <form onsubmit="handleChatSubmit(event)" class="p-3 bg-white border-t border-slate-200 flex gap-2">
+                <input type="text" id="chat-input" placeholder="Nhập câu hỏi..." class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-blue">
+                <button type="submit" class="px-3 py-2 rounded-xl bg-brand-blue hover:bg-sky-700 text-white text-sm font-bold">Gửi</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        /* ============================
+           1. ĐIỀU HƯỚNG TAB
+        ============================ */
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-blue', 'text-white', 'shadow-sm');
+                btn.classList.add('bg-navy-700', 'text-sky-100');
+            });
+            const activeBtn = document.getElementById('nav-' + tabName);
+            activeBtn.classList.remove('bg-navy-700', 'text-sky-100');
+            activeBtn.classList.add('bg-brand-blue', 'text-white', 'shadow-sm');
+        }
+
+        /* ============================
+           2. SÀNG LỌC CẤP II (ICD-11)
+        ============================ */
+        function evaluateScreening(e) {
+            e.preventDefault();
+            const form = new FormData(e.target);
+            const q1 = form.get('q1');
+            const score = Number(form.get('q2')) + Number(form.get('q3')) + Number(form.get('q4'));
+            const q5 = form.get('q5');
+
+            const box = document.getElementById('screening-result');
+
+            let badge = '', title = '', desc = '', action = '', borderClass = '', bgClass = '';
+
+            if (q1 === 'never') {
+                badge = 'PHÂN TẦNG: CHƯA SỬ DỤNG NICOTINE';
+                title = 'Khuyến nghị: Dự phòng Cấp I (Sơ cấp)';
+                desc = 'Bạn chưa phơi nhiễm trực tiếp với nicotine. Mục tiêu trọng tâm là duy trì không sử dụng và phòng tránh khởi phát hành vi.';
+                action = '• Truyền thông nhận thức: TLĐT, pod, túi ngậm vẫn chứa nicotine gây nghiện.<br>• Rèn kỹ năng từ chối khi gặp áp lực đồng trang lứa.<br>• Tham khảo môi trường không khói thuốc (Cấp 0).';
+                borderClass = 'border-emerald-400';
+                bgClass = 'bg-emerald-50';
+            } else if (score >= 2 && (q5 === '3m' || q5 === '12m') && q1 === 'regular') {
+                badge = 'PHÂN TẦNG: NGHI NGỜ LỆ THUỘC NICOTINE (ICD-11: 6C4A.2)';
+                title = 'Khuyến nghị: Dự phòng Cấp III (Tam cấp)';
+                desc = 'Bạn có các biểu hiện cốt lõi của lệ thuộc nicotine (khó kiểm soát, triệu chứng cai/tiếp tục dùng dù có hại) kéo dài đạt ngưỡng thời gian ICD-11.';
+                action = '• Áp dụng ngay <strong>SOS Cắt cơn thèm</strong> (Tab 2) và theo dõi <strong>Nhật ký</strong> (Tab 3).<br>• Kết nối tổng đài <strong>1800-6606 / 1800-1214</strong> hoặc bác sĩ để được đánh giá và kê đơn hỗ trợ (NRT, Varenicline, Bupropion) nếu phù hợp.';
+                borderClass = 'border-rose-400';
+                bgClass = 'bg-rose-50';
+            } else {
+                badge = 'PHÂN TẦNG: DÙNG THỬ / NGẮT QUÃNG (CHƯA ĐỦ TIÊU CHUẨN LỆ THUỘC)';
+                title = 'Khuyến nghị: Dự phòng Cấp I & II (Sàng lọc sớm)';
+                desc = 'Bạn đã tiếp xúc nicotine nhưng chưa đủ tiêu chuẩn chẩn đoán lệ thuộc theo ICD-11. Tuy nhiên, đây là giai đoạn rất dễ chuyển sang lệ thuộc nếu tiếp tục lặp lại.';
+                action = '• Cung cấp tư vấn ngắn để ngừng sớm trước khi thích nghi thần kinh hình thành.<br>• Nhận diện bối cảnh kích hoạt (bạn bè, stress) và luyện câu từ chối.<br>• Theo dõi định kỳ nếu có dấu hiệu tăng tần suất sử dụng.';
+                borderClass = 'border-amber-400';
+                bgClass = 'bg-amber-50';
+            }
+
+            box.className = `h-full rounded-2xl border-2 ${borderClass} ${bgClass} p-6 flex flex-col justify-center text-left`;
+            box.innerHTML = `
+                <span class="inline-block self-start px-2.5 py-1 rounded-full bg-white text-xs font-bold text-navy-800 border border-slate-200 mb-3">${badge}</span>
+                <h3 class="text-xl font-bold text-navy-900 mb-2">${title}</h3>
+                <p class="text-sm text-slate-700 mb-4">${desc}</p>
+                <div class="p-4 rounded-xl bg-white/80 border border-slate-200 text-sm text-slate-800 leading-relaxed">
+                    <div class="font-bold text-navy-800 mb-1">Hướng can thiệp đề xuất:</div>
+                    ${action}
+                </div>
+            `;
+        }
+
+        function resetScreening() {
+            document.getElementById('screening-form').reset();
+            const box = document.getElementById('screening-result');
+            box.className = 'h-full rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 flex flex-col justify-center items-center text-center';
+            box.innerHTML = `
+                <div class="w-16 h-16 rounded-full bg-sky-100 text-brand-blue flex items-center justify-center mb-4">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                    </svg>
+                </div>
+                <h3 class="font-bold text-navy-800 text-lg">Kết quả phân tầng sẽ hiển thị tại đây</h3>
+                <p class="text-sm text-slate-500 mt-2">Chọn đáp án cho 5 câu hỏi bên trái rồi nhấn <strong>"Đánh giá &amp; Phân tầng"</strong> để xem hướng dự phòng phù hợp.</p>
+            `;
+        }
+
+        /* ============================
+           3. SOS CẮT CƠN THÈM (4-7-8)
+        ============================ */
+        let sosInterval = null;
+        let sosSeconds = 180;
+        let cycleSecond = 0; // Chu kỳ 19 giây: 0-3 hít, 4-10 giữ, 11-18 thở ra
+        let isRunning = false;
+
+        function formatTime(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function updateBreathUI() {
+            const circle = document.getElementById('breath-circle');
+            const phase = document.getElementById('breath-phase');
+            const pos = cycleSecond % 19;
+
+            circle.classList.remove('circle-idle', 'circle-inhale', 'circle-hold', 'circle-exhale');
+            if (pos === 0) {
+                void circle.offsetWidth; // trigger reflow
+                circle.classList.add('circle-inhale');
+                phase.textContent = 'Hít vào (4s)';
+            } else if (pos < 4) {
+                circle.classList.add('circle-inhale');
+                phase.textContent = `Hít vào (${4 - pos}s)`;
+            } else if (pos < 11) {
+                circle.classList.add('circle-hold');
+                phase.textContent = `Giữ hơi (${11 - pos}s)`;
+            } else {
+                if (pos === 11) {
+                    void circle.offsetWidth;
+                }
+                circle.classList.add('circle-exhale');
+                phase.textContent = `Thở ra (${19 - pos}s)`;
+            }
+        }
+
+        function toggleSOS() {
+            const btn = document.getElementById('sos-btn');
+            const resetBtn = document.getElementById('sos-reset-btn');
+            if (!isRunning) {
+                isRunning = true;
+                btn.textContent = 'TẠM DỪNG';
+                btn.classList.replace('bg-brand-coral', 'bg-navy-700');
+                btn.classList.replace('hover:bg-brand-coralHover', 'hover:bg-navy-600');
+                resetBtn.classList.remove('hidden');
+
+                updateBreathUI();
+                sosInterval = setInterval(() => {
+                    if (sosSeconds > 0) {
+                        sosSeconds--;
+                        cycleSecond++;
+                        document.getElementById('sos-timer').textContent = formatTime(sosSeconds);
+                        updateBreathUI();
+                    } else {
+                        clearInterval(sosInterval);
+                        isRunning = false;
+                        document.getElementById('breath-phase').textContent = 'Hoàn thành!';
+                        btn.textContent = 'TÔI ĐÃ CẮT ĐƯỢC CƠN THÈM';
+                        btn.classList.replace('bg-navy-700', 'bg-emerald-600');
+                    }
+                }, 1000);
+            } else {
+                clearInterval(sosInterval);
+                isRunning = false;
+                btn.textContent = 'TIẾP TỤC HÍT THỞ';
+                btn.classList.replace('bg-navy-700', 'bg-brand-coral');
+                btn.classList.replace('hover:bg-navy-600', 'hover:bg-brand-coralHover');
+            }
+        }
+
+        function resetSOS() {
+            clearInterval(sosInterval);
+            isRunning = false;
+            sosSeconds = 180;
+            cycleSecond = 0;
+            document.getElementById('sos-timer').textContent = '03:00';
+            document.getElementById('breath-phase').textContent = 'Sẵn sàng';
+            const circle = document.getElementById('breath-circle');
+            circle.className = 'circle-idle absolute w-36 h-36 sm:w-40 sm:h-40 rounded-full bg-sky-200/80 border-4 border-brand-blue flex items-center justify-center shadow-inner';
+            const btn = document.getElementById('sos-btn');
+            btn.textContent = 'TÔI ĐANG THÈM THUỐC';
+            btn.className = 'w-full max-w-xs py-4 px-6 rounded-2xl bg-brand-coral hover:bg-brand-coralHover text-white font-bold text-lg shadow-lg transition transform active:scale-95';
+            document.getElementById('sos-reset-btn').classList.add('hidden');
+        }
+
+        /* ============================
+           4. NHẬT KÝ & XỬ TRÍ TRƯỢT NGÃ
+        ============================ */
+        let selectedTriggers = [];
+        function selectTrigger(btn) {
+            const label = btn.textContent.trim();
+            if (selectedTriggers.includes(label)) {
+                selectedTriggers = selectedTriggers.filter(t => t !== label);
+                btn.classList.remove('bg-brand-blue', 'text-white', 'border-brand-blue');
+                btn.classList.add('bg-slate-50', 'text-slate-700', 'border-slate-300');
+            } else {
+                selectedTriggers.push(label);
+                btn.classList.remove('bg-slate-50', 'text-slate-700', 'border-slate-300');
+                btn.classList.add('bg-brand-blue', 'text-white', 'border-brand-blue');
+            }
+        }
+
+        function handleJournal(status) {
+            const days = Number(document.getElementById('days-free').value) || 0;
+            const triggerText = selectedTriggers.length ? selectedTriggers.join(', ') : 'Chưa chọn bối cảnh cụ thể';
+            const box = document.getElementById('journal-feedback');
+
+            if (status === 'success') {
+                box.className = 'h-full rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-6 flex flex-col justify-center';
+                box.innerHTML = `
+                    <span class="inline-block self-start px-2.5 py-1 rounded-full bg-white text-xs font-bold text-emerald-700 border border-emerald-200 mb-3">GHI NHẬN THÀNH CÔNG</span>
+                    <h3 class="text-xl font-bold text-navy-900 mb-2">Chúc mừng! Bạn đã giữ vững ${days} ngày</h3>
+                    <p class="text-sm text-slate-700 mb-3">Mỗi lần vượt qua tác nhân kích hoạt (<em>${triggerText}</em>) giúp não bộ củng cố lại thói quen không lệ thuộc nicotine.</p>
+                    <p class="text-sm text-emerald-800 font-semibold">Hãy tiếp tục duy trì và ghi nhận lại ở mốc 6 và 12 tháng nhé!</p>
+                `;
+            } else {
+                box.className = 'h-full rounded-2xl border-2 border-amber-400 bg-amber-50 p-6 flex flex-col justify-center';
+                box.innerHTML = `
+                    <span class="inline-block self-start px-2.5 py-1 rounded-full bg-white text-xs font-bold text-amber-800 border border-amber-200 mb-3">XỬ TRÍ TRƯỢT NGÃ (LAPSE)</span>
+                    <h3 class="text-xl font-bold text-navy-900 mb-2">Đừng tự trách — Trượt ngã (Lapse) ≠ Tái nghiện (Relapse)</h3>
+                    <p class="text-sm text-slate-700 mb-3">Lỡ hút lại 1 lần không xóa bỏ toàn bộ công sức <strong>${days} ngày</strong> vừa qua của bạn. Trượt ngã chỉ trở thành tái nghiện nếu bạn quay lại thói quen lệ thuộc cũ.</p>
+                    <div class="p-3.5 rounded-xl bg-white border border-amber-200 text-sm text-slate-800 space-y-1.5">
+                        <div class="font-bold text-navy-800">Kế hoạch điều chỉnh ngay (Trigger: ${triggerText}):</div>
+                        <p>• Dừng ngay ở điếu đó, vứt bỏ nguồn thuốc còn sót lại.</p>
+                        <p>• Chuẩn bị sẵn câu từ chối và chuyển hướng hoạt động cho lần gặp bối cảnh tương tự.</p>
+                        <p>• Tái đánh giá cùng nhân viên y tế hoặc tổng đài <strong>1800-6606</strong> nếu cơn thèm quá mạnh.</p>
+                    </div>
+                `;
+            }
+        }
+
+        /* ============================
+           5. TRỢ LÝ AI (DEMO HỘI THOẠI)
+        ============================ */
+        function toggleChat() {
+            document.getElementById('chat-window').classList.toggle('hidden');
+        }
+
+        function appendMessage(text, isUser) {
+            const container = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = isUser
+                ? 'ml-auto max-w-[85%] bg-brand-blue text-white rounded-2xl rounded-tr-none p-3 shadow-sm'
+                : 'mr-auto max-w-[90%] bg-white border border-slate-200 text-slate-700 rounded-2xl rounded-tl-none p-3 shadow-sm';
+            div.innerHTML = text;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function getBotReply(msg) {
+            const lower = msg.toLowerCase();
+            if (lower.includes('bạn cũ') || lower.includes('rủ') || lower.includes('mời')) {
+                return 'Gặp bạn cũ là một <strong>tình huống kích hoạt (trigger)</strong> rất thường gặp. Bạn không nhất thiết phải cắt đứt quan hệ! Hãy: (1) Báo trước mình đã cai, (2) Chuẩn bị sẵn câu từ chối dứt khoát (<em>"Cảm ơn nhé, dạo này mình bỏ hẳn rồi"</em>), và (3) Cầm sẵn ly nước/chuyển sang nói chuyện khác.';
+            }
+            if (lower.includes('thèm') || lower.includes('gấp') || lower.includes('sos')) {
+                return 'Cơn thèm cấp tính sẽ giảm dần sau 3–5 phút! Bạn hãy mở ngay <strong>Tab 2: SOS Cắt cơn thèm</strong> để hít thở <strong>4-7-8</strong> và áp dụng mẹo <strong>4D</strong> (Trì hoãn – Hít thở sâu – Uống nước – Đánh lạc hướng) nhé.';
+            }
+            if (lower.includes('nrt') || lower.includes('thuốc') || lower.includes('kê đơn') || lower.includes('varenicline')) {
+                return 'Theo <strong>WHO (2024)</strong>, kết hợp hỗ trợ hành vi + điều trị dược lý (như NRT, Varenicline, Bupropion) giúp tối ưu tỷ lệ cai thành công. Tuy nhiên, mình chỉ là trợ lý hành vi — bạn cần gọi <strong>1800-6606 / 1800-1214</strong> hoặc hỏi bác sĩ để được chỉ định thuốc an toàn nhé!';
+            }
+            return 'Mình hiểu bạn đang quan tâm đến vấn đề này. Bạn có thể dùng <strong>Tab 1 (Sàng lọc Cấp II)</strong> để đánh giá mức độ, <strong>Tab 2 (SOS)</strong> khi lên cơn thèm, hoặc hỏi mình cụ thể hơn về <em>gặp bạn cũ, cơn thèm gấp, hay thuốc hỗ trợ</em> nhé!';
+        }
+
+        function sendQuickPrompt(text) {
+            appendMessage(text, true);
+            setTimeout(() => appendMessage(getBotReply(text), false), 350);
+        }
+
+        function handleChatSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            appendMessage(text, true);
+            input.value = '';
+            setTimeout(() => appendMessage(getBotReply(text), false), 350);
+        }
+    </script>
+</body>
+</html>
